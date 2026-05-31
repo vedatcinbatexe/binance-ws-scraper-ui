@@ -1,282 +1,208 @@
 /* src/index.css */
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap');
-
+/* ── Design tokens ────────────────────────────────── */
 :root {
-  --cyan:        #00f5ff;
-  --magenta:     #ff00aa;
-  --green:       #00ff88;
-  --orange:      #ff6b00;
-  --yellow:      #ffe600;
-  --bg:          #020408;
-  --bg-card:     #060d14;
-  --bg-card2:    #0a1520;
-  --border-cyan: rgba(0,245,255,0.15);
-  --border-mag:  rgba(255,0,170,0.15);
-  --dim:         rgba(255,255,255,0.25);
-  --mid:         rgba(255,255,255,0.55);
+  /* Backgrounds */
+  --bg:        #0C0C0F;
+  --surface:   #141418;
+  --surface-2: #1C1C21;
+  --surface-3: #26262C;
+
+  /* Borders */
+  --border:    rgba(255,255,255,0.07);
+  --border-md: rgba(255,255,255,0.12);
+  --border-hi: rgba(255,255,255,0.20);
+
+  /* Text */
+  --text:   #E8E9EF;
+  --text-2: #8E909A;
+  --text-3: #56585F;
+
+  /* Market */
+  --up:       #2ECC80;
+  --up-dim:   rgba(46,204,128,0.10);
+  --down:     #EF5353;
+  --down-dim: rgba(239,83,83,0.10);
+
+  /* Accent */
+  --accent:     #4F7EF7;
+  --accent-dim: rgba(79,126,247,0.12);
+
+  /* Warning */
+  --warn:     #F5A623;
+  --warn-dim: rgba(245,166,35,0.12);
 }
 
+/* ── Reset ────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
   background: var(--bg);
-  color: #fff;
-  font-family: 'Rajdhani', 'Share Tech Mono', sans-serif;
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
   overflow-x: hidden;
 }
 
-/* ── Scrollbar ── */
-::-webkit-scrollbar { width: 3px; height: 3px; }
+/* ── Scrollbar ────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 2px; }
+::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
 
-/* ── Background grid ── */
-.bg-grid {
-  background-image:
-    linear-gradient(rgba(0,245,255,0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,245,255,0.025) 1px, transparent 1px),
-    linear-gradient(rgba(255,0,170,0.015) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,0,170,0.015) 1px, transparent 1px);
-  background-size: 80px 80px, 80px 80px, 20px 20px, 20px 20px;
-}
+/* ── Typography utilities ─────────────────────────── */
+.mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
 
-/* ── Hex pattern overlay ── */
-.bg-hex::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0-2l26-15V18L28 2 2 18v31l26 15z' fill='none' stroke='rgba(0,245,255,0.03)' stroke-width='1'/%3E%3C/svg%3E");
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* ── Fonts ── */
-.font-orb  { font-family: 'Orbitron', monospace; }
-.font-tech { font-family: 'Share Tech Mono', monospace; }
-.font-raj  { font-family: 'Rajdhani', sans-serif; }
-
-/* ── Neon text ── */
-.neon-cyan { color: var(--cyan);    text-shadow: 0 0 8px var(--cyan),    0 0 20px rgba(0,245,255,0.4); }
-.neon-mag  { color: var(--magenta); text-shadow: 0 0 8px var(--magenta), 0 0 20px rgba(255,0,170,0.4); }
-.neon-grn  { color: var(--green);   text-shadow: 0 0 8px var(--green),   0 0 20px rgba(0,255,136,0.4); }
-.neon-org  { color: var(--orange);  text-shadow: 0 0 8px var(--orange),  0 0 20px rgba(255,107,0,0.4); }
-
-/* ── Neon borders ── */
-.border-neon-cyan { border: 1px solid var(--cyan);    box-shadow: 0 0 12px rgba(0,245,255,0.15),  inset 0 0 12px rgba(0,245,255,0.03); }
-.border-neon-mag  { border: 1px solid var(--magenta); box-shadow: 0 0 12px rgba(255,0,170,0.15),  inset 0 0 12px rgba(255,0,170,0.03); }
-.border-neon-grn  { border: 1px solid var(--green);   box-shadow: 0 0 12px rgba(0,255,136,0.15),  inset 0 0 12px rgba(0,255,136,0.03); }
-
-/* ── Clip paths — anime angular style ── */
-.clip-card {
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
-}
-.clip-btn {
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
-}
-.clip-badge {
-  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
-}
-.clip-header {
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
-}
-
-/* ── Corner decorations ── */
-.corner-tl::before,
-.corner-tl::after {
-  content: '';
-  position: absolute;
-  top: 0; left: 0;
-  border-color: var(--cyan);
-  border-style: solid;
-}
-.corner-tl::before { width: 14px; height: 14px; border-width: 2px 0 0 2px; }
-.corner-tl::after  { width: 6px;  height: 6px;  border-width: 1px 0 0 1px; top: 4px; left: 4px; }
-
-/* ── Glitch effect ── */
-@keyframes glitch1 {
-  0%,100% { clip-path: inset(0 0 95% 0); transform: translate(-2px,0); }
-  25%     { clip-path: inset(30% 0 50% 0); transform: translate(2px,0); }
-  50%     { clip-path: inset(60% 0 20% 0); transform: translate(-1px,0); }
-  75%     { clip-path: inset(80% 0 5% 0);  transform: translate(1px,0);  }
-}
-@keyframes glitch2 {
-  0%,100% { clip-path: inset(50% 0 30% 0); transform: translate(2px,0);  color: var(--magenta); }
-  33%     { clip-path: inset(10% 0 80% 0); transform: translate(-2px,0); color: var(--cyan); }
-  66%     { clip-path: inset(70% 0 10% 0); transform: translate(1px,0);  color: var(--green); }
-}
-.glitch {
-  position: relative;
-}
-.glitch::before,
-.glitch::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
-  font: inherit;
-}
-.glitch::before { animation: glitch1 3s infinite linear; color: var(--cyan); }
-.glitch::after  { animation: glitch2 3s infinite linear 0.1s; }
-
-/* ── Scan line ── */
-@keyframes scan {
-  0%   { top: -20%; }
-  100% { top: 120%; }
-}
-.scanline {
-  position: relative;
-  overflow: hidden;
-}
-.scanline::after {
-  content: '';
-  position: absolute;
-  left: 0; right: 0;
-  height: 40px;
-  background: linear-gradient(transparent, rgba(0,245,255,0.03), transparent);
-  animation: scan 5s linear infinite;
-  pointer-events: none;
-}
-
-/* ── Pulse dot ── */
-@keyframes pulse-dot {
-  0%,100% { opacity: 1; box-shadow: 0 0 4px currentColor; }
-  50%     { opacity: 0.3; box-shadow: 0 0 12px currentColor; }
-}
-.pulse-dot { animation: pulse-dot 1.5s ease infinite; }
-
-/* ── Ticker tape ── */
-@keyframes ticker {
+/* ── Ticker animation ─────────────────────────────── */
+@keyframes ticker-scroll {
   0%   { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
 .ticker-inner {
   display: flex;
-  animation: ticker 40s linear infinite;
+  animation: ticker-scroll 60s linear infinite;
   width: max-content;
+  align-items: center;
 }
 .ticker-inner:hover { animation-play-state: paused; }
 
-/* ── Price flash ── */
-@keyframes flash-up   { 0%{background:rgba(0,255,136,0.15)}  100%{background:transparent} }
-@keyframes flash-down { 0%{background:rgba(255,0,170,0.15)}  100%{background:transparent} }
-.flash-up   { animation: flash-up   0.5s ease; }
-.flash-down { animation: flash-down 0.5s ease; }
-
-/* ── Blink cursor ── */
-@keyframes blink { 0%,100%{opacity:1} 49%{opacity:1} 50%,99%{opacity:0} }
-.blink { animation: blink 1s step-end infinite; }
-
-/* ── Japanese text flicker ── */
-@keyframes jp-flicker {
-  0%,100% { opacity: 0.4; }
-  50%     { opacity: 0.08; }
+/* ── Status dot pulse ─────────────────────────────── */
+@keyframes pulse-dot {
+  0%,100% { opacity: 1; }
+  50%     { opacity: 0.3; }
 }
-.jp-bg {
-  font-family: 'Share Tech Mono', monospace;
-  font-size: 10px;
-  color: rgba(0,245,255,0.15);
-  animation: jp-flicker 4s ease infinite;
-  letter-spacing: 0.2em;
-  pointer-events: none;
+.pulse-dot { animation: pulse-dot 2s ease infinite; }
+
+/* ── Price flash ──────────────────────────────────── */
+@keyframes flash-up   { 0%{background:rgba(46,204,128,0.14)} 100%{background:transparent} }
+@keyframes flash-down { 0%{background:rgba(239,83,83,0.14)}  100%{background:transparent} }
+.flash-up   { animation: flash-up   0.6s ease-out; }
+.flash-down { animation: flash-down 0.6s ease-out; }
+
+/* ── Skeleton shimmer ─────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease infinite;
+  border-radius: 3px;
+}
+
+/* ── Card ─────────────────────────────────────────── */
+.e-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  position: relative;
+  transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+  cursor: pointer;
+}
+.e-card:hover {
+  background: var(--surface-2);
+  border-color: var(--border-md);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.35);
+}
+
+/* ── Buttons ──────────────────────────────────────── */
+.e-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 13px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
   user-select: none;
 }
-
-/* ── Diagonal stripe accent ── */
-.stripe-accent {
-  background: repeating-linear-gradient(
-    45deg,
-    transparent,
-    transparent 3px,
-    rgba(0,245,255,0.06) 3px,
-    rgba(0,245,255,0.06) 6px
-  );
+.e-btn:hover {
+  border-color: var(--border-md);
+  color: var(--text);
+  background: var(--surface-3);
+}
+.e-btn.active {
+  background: var(--accent-dim);
+  border-color: rgba(79,126,247,0.35);
+  color: #7BAEFF;
+}
+.e-btn.sm {
+  padding: 4px 10px;
+  font-size: 11px;
+  border-radius: 5px;
+}
+.e-btn.danger:hover {
+  border-color: rgba(239,83,83,0.35);
+  color: var(--down);
+  background: var(--down-dim);
 }
 
-/* ── Button ── */
-.cyber-btn {
-  font-family: 'Orbitron', monospace;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.15em;
-  padding: 6px 14px;
-  background: transparent;
-  border: 1px solid rgba(0,245,255,0.3);
-  color: var(--cyan);
-  cursor: pointer;
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
-  transition: all 0.2s;
-  position: relative;
-  overflow: hidden;
-}
-.cyber-btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(0,245,255,0.1), transparent);
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.cyber-btn:hover { border-color: var(--cyan); box-shadow: 0 0 16px rgba(0,245,255,0.3); }
-.cyber-btn:hover::before { opacity: 1; }
-.cyber-btn.active {
-  background: rgba(0,245,255,0.12);
-  border-color: var(--cyan);
-  color: #fff;
-  box-shadow: 0 0 16px rgba(0,245,255,0.2);
-}
-.cyber-btn.mag {
-  border-color: rgba(255,0,170,0.3);
-  color: var(--magenta);
-}
-.cyber-btn.mag:hover { border-color: var(--magenta); box-shadow: 0 0 16px rgba(255,0,170,0.3); }
-.cyber-btn.mag.active { background: rgba(255,0,170,0.12); border-color: var(--magenta); }
-
-/* ── Input ── */
-.cyber-input {
-  font-family: 'Share Tech Mono', monospace;
+/* ── Inputs ───────────────────────────────────────── */
+.e-input {
+  font-family: inherit;
   font-size: 12px;
-  background: rgba(0,245,255,0.03);
-  border: 1px solid rgba(0,245,255,0.15);
-  color: var(--cyan);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
   padding: 7px 12px;
+  border-radius: 6px;
   outline: none;
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
-  transition: all 0.2s;
+  transition: border-color 0.15s, box-shadow 0.15s;
   width: 100%;
 }
-.cyber-input::placeholder { color: rgba(0,245,255,0.25); }
-.cyber-input:focus {
-  border-color: var(--cyan);
-  background: rgba(0,245,255,0.06);
-  box-shadow: 0 0 12px rgba(0,245,255,0.1);
+.e-input::placeholder { color: var(--text-3); }
+.e-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(79,126,247,0.10);
 }
 
-/* ── Card ── */
-.cyber-card {
-  background: var(--bg-card);
-  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
-  position: relative;
-  transition: all 0.25s;
-  cursor: pointer;
+/* ── Badges ───────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.01em;
 }
-.cyber-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  clip-path: inherit;
-  border: 1px solid rgba(0,245,255,0.12);
-  pointer-events: none;
-  transition: border-color 0.25s, box-shadow 0.25s;
+.badge-up     { background: var(--up-dim);   color: var(--up);   }
+.badge-down   { background: var(--down-dim); color: var(--down); }
+.badge-neutral{ background: var(--surface-3); color: var(--text-2); }
+.badge-accent { background: var(--accent-dim); color: var(--accent); }
+
+/* ── Stat cell ────────────────────────────────────── */
+.stat-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 4px;
 }
-.cyber-card:hover { background: var(--bg-card2); }
-.cyber-card:hover::before {
-  border-color: rgba(0,245,255,0.4);
-  box-shadow: 0 0 24px rgba(0,245,255,0.1), inset 0 0 24px rgba(0,245,255,0.03);
+.stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-2);
+  font-weight: 500;
 }
-.cyber-card.bear::before  { border-color: rgba(255,0,170,0.15); }
-.cyber-card.bear:hover::before {
-  border-color: rgba(255,0,170,0.5);
-  box-shadow: 0 0 24px rgba(255,0,170,0.12), inset 0 0 24px rgba(255,0,170,0.03);
-}
+
+/* ── Divider ──────────────────────────────────────── */
+.divider { height: 1px; background: var(--border); }

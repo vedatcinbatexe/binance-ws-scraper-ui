@@ -13,13 +13,13 @@ interface Props {
 export function CandleChart({
   candles,
   width = 300,
-  height = 100,
-  bullColor = "#00ff88",
-  bearColor = "#ff2d55",
+  height = 56,
+  bullColor = "#2ECC80",
+  bearColor = "#EF5353",
 }: Props) {
   if (candles.length < 2) return null;
 
-  const pad = { top: 6, bottom: 6, left: 2, right: 2 };
+  const pad = { top: 4, bottom: 4, left: 2, right: 2 };
   const chartW = width - pad.left - pad.right;
   const chartH = height - pad.top - pad.bottom;
 
@@ -28,7 +28,8 @@ export function CandleChart({
   const maxP = Math.max(...allPrices);
   const range = maxP - minP || 1;
 
-  const toY = (p: number) => pad.top + chartH - ((p - minP) / range) * chartH;
+  const toY = (p: number) =>
+    pad.top + chartH - ((p - minP) / range) * chartH;
 
   const candleW = Math.max(2, chartW / candles.length - 1.5);
 
@@ -39,19 +40,6 @@ export function CandleChart({
       viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="none"
     >
-      {/* Horizontal grid lines */}
-      {[0.25, 0.5, 0.75].map((t) => (
-        <line
-          key={t}
-          x1={pad.left}
-          x2={width - pad.right}
-          y1={pad.top + chartH * t}
-          y2={pad.top + chartH * t}
-          stroke="rgba(255,255,255,0.04)"
-          strokeWidth={0.5}
-        />
-      ))}
-
       {candles.map((c, i) => {
         const x = pad.left + i * (chartW / candles.length);
         const cx = x + candleW / 2;
@@ -62,22 +50,15 @@ export function CandleChart({
         const bodyBot = toY(Math.min(c.open, c.close));
         const bodyH = Math.max(1, bodyBot - bodyTop);
 
-        const wickTop = toY(c.high);
-        const wickBot = toY(c.low);
-
         return (
           <g key={i}>
-            {/* Wick */}
             <line
-              x1={cx}
-              y1={wickTop}
-              x2={cx}
-              y2={wickBot}
+              x1={cx} y1={toY(c.high)}
+              x2={cx} y2={toY(c.low)}
               stroke={color}
               strokeWidth={0.8}
-              opacity={0.7}
+              opacity={0.5}
             />
-            {/* Body */}
             <rect
               x={x}
               y={bodyTop}
@@ -86,7 +67,7 @@ export function CandleChart({
               fill={isUp ? "transparent" : color}
               stroke={color}
               strokeWidth={0.8}
-              opacity={0.9}
+              opacity={0.85}
             />
           </g>
         );

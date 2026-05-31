@@ -5,105 +5,112 @@ import { PairGrid } from "./components/PairGrid";
 import { TickerTape } from "./components/TickerTape";
 import { ChartModal } from "./components/ChartModal";
 
-const JP_LABELS = [
-  "暗号通貨",
-  "リアルタイム",
-  "市場データ",
-  "ブロックチェーン",
-];
-
 export default function App() {
   return (
-    <div
-      className="min-h-screen bg-grid bg-hex"
-      style={{ background: "var(--bg)" }}
-    >
+    <div style={{ background: "var(--bg)", minHeight: "100vh" }}>
       {/* ── Header ── */}
       <header
-        className="relative px-6 py-3 flex justify-between items-center sticky top-0 z-40"
         style={{
-          background: "rgba(2,4,8,0.92)",
+          position: "sticky",
+          top: 0,
+          zIndex: 40,
+          height: 52,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          padding: "0 24px",
+          background: "rgba(12,12,15,0.96)",
           backdropFilter: "blur(16px)",
-          borderBottom: "1px solid rgba(0,245,255,0.1)",
+          borderBottom: "1px solid var(--border)",
         }}
       >
-        {/* Left accent line */}
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            bottom: 0,
-            width: 3,
-            background: "linear-gradient(180deg, var(--cyan), var(--magenta))",
-            boxShadow: "0 0 12px var(--cyan)",
-          }}
-        />
+        {/* Left: logo */}
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          {/* Logo mark */}
+          <div
+            style={{
+              width: 28,
+              height: 28,
+              borderRadius: 6,
+              background: "var(--accent)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+            }}
+          >
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+              <path
+                d="M6.5 1L12 4.5V9.5L6.5 13L1 9.5V4.5L6.5 1Z"
+                fill="white"
+                fillOpacity="0.9"
+              />
+              <path
+                d="M6.5 4L9 5.5V8.5L6.5 10L4 8.5V5.5L6.5 4Z"
+                fill="white"
+                fillOpacity="0.35"
+              />
+            </svg>
+          </div>
 
-        <div className="flex items-center gap-6 pl-3">
-          {/* Logo */}
+          {/* Wordmark */}
           <div>
-            <div className="flex items-center gap-2">
-              <div
-                className="glitch font-orb font-black"
-                data-text="NEXUS"
-                style={{
-                  fontSize: 20,
-                  color: "var(--cyan)",
-                  textShadow: "0 0 20px rgba(0,245,255,0.6)",
-                  letterSpacing: "0.2em",
-                }}
-              >
-                NEXUS
-              </div>
-              <div
-                className="font-orb font-bold"
-                style={{
-                  fontSize: 14,
-                  color: "var(--magenta)",
-                  textShadow: "0 0 12px rgba(255,0,170,0.5)",
-                  letterSpacing: "0.15em",
-                }}
-              >
-                TERMINAL
-              </div>
+            <div
+              style={{
+                fontWeight: 700,
+                fontSize: 14,
+                letterSpacing: "0.08em",
+                color: "var(--text)",
+                lineHeight: 1,
+              }}
+            >
+              NEXUS
             </div>
-            <div className="flex gap-3 mt-0.5">
-              {JP_LABELS.map((l) => (
-                <span key={l} className="jp-bg" style={{ fontSize: 8 }}>
-                  {l}
-                </span>
-              ))}
+            <div
+              style={{
+                fontSize: 9,
+                letterSpacing: "0.14em",
+                color: "var(--text-3)",
+                lineHeight: 1,
+                marginTop: 2,
+              }}
+            >
+              TERMINAL
             </div>
           </div>
 
           {/* Separator */}
           <div
-            style={{ width: 1, height: 32, background: "rgba(0,245,255,0.15)" }}
+            style={{
+              width: 1,
+              height: 22,
+              background: "var(--border-md)",
+              margin: "0 4px",
+            }}
           />
 
-          {/* Version tag */}
-          <div
-            className="font-tech clip-badge px-3 py-0.5"
-            style={{
-              fontSize: 9,
-              color: "var(--cyan)",
-              background: "rgba(0,245,255,0.06)",
-              border: "1px solid rgba(0,245,255,0.15)",
-            }}
+          {/* Version */}
+          <span
+            className="mono"
+            style={{ fontSize: 10, color: "var(--text-3)", letterSpacing: "0.05em" }}
           >
-            v2.4.1 // BINANCE WS
-          </div>
+            v2.4.1
+          </span>
         </div>
 
-        {/* Right */}
-        <div className="flex items-center gap-4">
+        {/* Right: exchange tag + status */}
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <span
-            className="font-tech blink"
-            style={{ fontSize: 10, color: "rgba(0,245,255,0.4)" }}
+            style={{
+              fontSize: 10,
+              fontWeight: 500,
+              color: "var(--text-3)",
+              letterSpacing: "0.06em",
+            }}
           >
-            ▋
+            BINANCE WS
           </span>
+          <div style={{ width: 1, height: 20, background: "var(--border)" }} />
           <StatusBar />
         </div>
       </header>
@@ -112,7 +119,13 @@ export default function App() {
       <TickerTape />
 
       {/* ── Main ── */}
-      <main className="px-6 py-6 max-w-screen-2xl mx-auto relative z-10">
+      <main
+        style={{
+          maxWidth: 1600,
+          margin: "0 auto",
+          padding: "28px 24px",
+        }}
+      >
         <PairGrid />
       </main>
 

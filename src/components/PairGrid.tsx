@@ -9,8 +9,8 @@ import { PairCard } from "./PairCard";
 const PAGE_SIZE = 40;
 const QUOTE_TABS = ["ALL", "USDT", "BTC", "ETH", "BNB"];
 const SORT_OPTIONS = [
-  { label: "VOL", value: "vol" },
-  { label: "% CHG", value: "pct" },
+  { label: "Volume", value: "vol" },
+  { label: "% Change", value: "pct" },
   { label: "A → Z", value: "alpha" },
 ] as const;
 
@@ -31,6 +31,7 @@ export function PairGrid() {
     setPage(1);
   }, [search, quote, sort]);
 
+  const loaded = Object.keys(ticks).length;
   const gainers = subscribed.filter(
     (s) => ticks[s] && parseFloat(ticks[s].price_change_pct) > 0,
   ).length;
@@ -45,13 +46,10 @@ export function PairGrid() {
   });
 
   filtered = [...filtered].sort((a, b) => {
-    const ta = ticks[a],
-      tb = ticks[b];
+    const ta = ticks[a], tb = ticks[b];
     if (!ta || !tb) return 0;
-    if (sort === "vol")
-      return parseFloat(tb.quote_volume_24h) - parseFloat(ta.quote_volume_24h);
-    if (sort === "pct")
-      return parseFloat(tb.price_change_pct) - parseFloat(ta.price_change_pct);
+    if (sort === "vol") return parseFloat(tb.quote_volume_24h) - parseFloat(ta.quote_volume_24h);
+    if (sort === "pct") return parseFloat(tb.price_change_pct) - parseFloat(ta.price_change_pct);
     return a.localeCompare(b);
   });
 
@@ -68,63 +66,87 @@ export function PairGrid() {
 
   return (
     <div>
-      {/* ── Stats row ── */}
+      {/* ── Section header ── */}
       <div
-        className="flex items-center gap-6 mb-4 font-tech"
-        style={{ fontSize: 11 }}
+        style={{
+          display: "flex",
+          alignItems: "flex-end",
+          justifyContent: "space-between",
+          marginBottom: 20,
+        }}
       >
-        {[
-          ["TRACKING", subscribed.length, "var(--cyan)"],
-          ["GAINERS", gainers, "#00ff88"],
-          ["LOSERS", losers, "#ff00aa"],
-          ["LOADED", Object.keys(ticks).length, "rgba(255,255,255,0.4)"],
-        ].map(([label, val, color]) => (
-          <div key={label as string} className="flex items-center gap-2">
-            <span
-              style={{
-                color: "rgba(255,255,255,0.2)",
-                letterSpacing: "0.15em",
-              }}
-            >
-              {label}
-            </span>
-            <span
-              className="font-orb font-bold"
-              style={{ color: color as string }}
-            >
-              {val}
-            </span>
+        <div>
+          <h1
+            style={{
+              fontSize: 18,
+              fontWeight: 600,
+              color: "var(--text)",
+              letterSpacing: "-0.01em",
+              marginBottom: 4,
+            }}
+          >
+            Markets
+          </h1>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 12, color: "var(--text-3)" }}>
+            <span>{subscribed.length} pairs tracked</span>
+            <span style={{ color: "var(--border-md)" }}>·</span>
+            <span style={{ color: "var(--up)" }}>▲ {gainers} gainers</span>
+            <span style={{ color: "var(--border-md)" }}>·</span>
+            <span style={{ color: "var(--down)" }}>▼ {losers} losers</span>
+            <span style={{ color: "var(--border-md)" }}>·</span>
+            <span>{loaded} loaded</span>
           </div>
-        ))}
-        <div className="flex-1" />
-        <span className="jp-bg">リアルタイム市場データ</span>
+        </div>
       </div>
 
       {/* ── Controls ── */}
-      <div className="flex flex-wrap gap-2 mb-5 items-center">
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 8,
+          alignItems: "center",
+          marginBottom: 16,
+          padding: "12px 14px",
+          background: "var(--surface)",
+          border: "1px solid var(--border)",
+          borderRadius: 8,
+        }}
+      >
         {/* Search */}
-        <div className="relative" style={{ flex: "1 1 160px", maxWidth: 220 }}>
+        <div style={{ position: "relative", flex: "1 1 160px", maxWidth: 220 }}>
           <span
-            className="font-tech absolute left-3 top-1/2 -translate-y-1/2"
-            style={{ color: "rgba(0,245,255,0.4)", fontSize: 11 }}
+            style={{
+              position: "absolute",
+              left: 10,
+              top: "50%",
+              transform: "translateY(-50%)",
+              color: "var(--text-3)",
+              fontSize: 14,
+              lineHeight: 1,
+              pointerEvents: "none",
+            }}
           >
             ⌕
           </span>
           <input
-            className="cyber-input"
-            style={{ paddingLeft: 28 }}
-            placeholder="SEARCH..."
+            className="e-input"
+            style={{ paddingLeft: 30 }}
+            placeholder="Search markets…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
 
+        {/* Separator */}
+        <div style={{ width: 1, height: 24, background: "var(--border)" }} />
+
         {/* Quote filter */}
-        <div className="flex gap-1">
+        <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
           {QUOTE_TABS.map((q) => (
             <button
               key={q}
-              className={`cyber-btn ${quote === q ? "active" : ""}`}
+              className={`e-btn sm ${quote === q ? "active" : ""}`}
               onClick={() => setQuote(q)}
             >
               {q}
@@ -132,12 +154,15 @@ export function PairGrid() {
           ))}
         </div>
 
+        {/* Separator */}
+        <div style={{ width: 1, height: 24, background: "var(--border)" }} />
+
         {/* Sort */}
-        <div className="flex gap-1">
+        <div style={{ display: "flex", gap: 4 }}>
           {SORT_OPTIONS.map((s) => (
             <button
               key={s.value}
-              className={`cyber-btn mag ${sort === s.value ? "active" : ""}`}
+              className={`e-btn sm ${sort === s.value ? "active" : ""}`}
               onClick={() => setSort(s.value)}
             >
               {s.label}
@@ -145,26 +170,37 @@ export function PairGrid() {
           ))}
         </div>
 
+        {/* Spacer */}
+        <div style={{ flex: 1, minWidth: 8 }} />
+
         {/* Add pair */}
-        <div className="flex gap-1">
+        <div style={{ display: "flex", gap: 6 }}>
           <input
-            className="cyber-input"
+            className="e-input"
             style={{ width: 120 }}
-            placeholder="ADD PAIR"
+            placeholder="Symbol…"
             value={newPair}
             onChange={(e) => setNewPair(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && addPair()}
           />
-          <button className="cyber-btn active" onClick={addPair}>
-            + ADD
+          <button
+            className="e-btn"
+            onClick={addPair}
+            style={{
+              borderColor: "rgba(79,126,247,0.3)",
+              color: "var(--accent)",
+            }}
+          >
+            + Add
           </button>
         </div>
       </div>
 
       {/* ── Grid ── */}
       <div
-        className="grid gap-3"
         style={{
+          display: "grid",
+          gap: 12,
           gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
         }}
       >
@@ -175,13 +211,13 @@ export function PairGrid() {
 
       {/* ── Load more ── */}
       {hasMore && (
-        <div className="flex justify-center mt-8">
+        <div style={{ display: "flex", justifyContent: "center", marginTop: 32 }}>
           <button
-            className="cyber-btn active font-orb"
-            style={{ padding: "10px 32px", fontSize: 11 }}
+            className="e-btn"
+            style={{ padding: "10px 28px", fontSize: 12 }}
             onClick={() => setPage((p) => p + 1)}
           >
-            LOAD MORE · {filtered.length - paginated.length} REMAINING
+            Load more &nbsp;·&nbsp; {filtered.length - paginated.length} remaining
           </button>
         </div>
       )}

@@ -9,220 +9,187 @@ interface Props {
   symbol: string;
 }
 
-function fmtPrice(p: string) {
-  const n = parseFloat(p);
-  if (n >= 10000)
-    return n.toLocaleString("en-US", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    });
+function fmtPrice(p: string | number): string {
+  const n = typeof p === "string" ? parseFloat(p) : p;
+  if (n >= 10000) return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   if (n >= 1) return n.toFixed(4);
   return n.toFixed(6);
 }
-function fmtVol(v: string) {
+
+function fmtVol(v: string): string {
   const n = parseFloat(v);
   if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
   if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
   return (n / 1e3).toFixed(1) + "K";
 }
 
+function SkeletonCard() {
+  return (
+    <div className="e-card" style={{ padding: 16, pointerEvents: "none" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 14 }}>
+        <div className="skeleton" style={{ width: 72, height: 14 }} />
+        <div className="skeleton" style={{ width: 52, height: 20 }} />
+      </div>
+      <div className="skeleton" style={{ width: 110, height: 26, marginBottom: 16 }} />
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 14 }}>
+        <div className="skeleton" style={{ height: 38 }} />
+        <div className="skeleton" style={{ height: 38 }} />
+        <div className="skeleton" style={{ height: 38 }} />
+      </div>
+      <div className="skeleton" style={{ height: 52, marginBottom: 12 }} />
+      <div className="divider" style={{ marginBottom: 10 }} />
+      <div style={{ display: "flex", justifyContent: "space-between" }}>
+        <div className="skeleton" style={{ width: 70, height: 12 }} />
+        <div className="skeleton" style={{ width: 70, height: 12 }} />
+      </div>
+    </div>
+  );
+}
+
 export function PairCard({ symbol }: Props) {
   const { tick, candles } = useTicker(symbol);
   const dispatch = useDispatch();
 
-  if (!tick) {
-    return (
-      <div className="cyber-card p-4 animate-pulse" style={{ minHeight: 180 }}>
-        <div
-          style={{
-            height: 10,
-            background: "rgba(0,245,255,0.06)",
-            borderRadius: 2,
-            width: "60%",
-            marginBottom: 12,
-          }}
-        />
-        <div
-          style={{
-            height: 20,
-            background: "rgba(0,245,255,0.04)",
-            borderRadius: 2,
-            width: "80%",
-            marginBottom: 8,
-          }}
-        />
-        <div
-          style={{
-            height: 60,
-            background: "rgba(0,245,255,0.03)",
-            borderRadius: 2,
-          }}
-        />
-      </div>
-    );
-  }
+  if (!tick) return <SkeletonCard />;
 
   const pct = parseFloat(tick.price_change_pct);
   const isUp = pct >= 0;
+  const accentColor = isUp ? "var(--up)" : "var(--down)";
 
   return (
     <div
-      className={`cyber-card scanline ${isUp ? "" : "bear"} p-4`}
+      className="e-card"
       onClick={() => dispatch(setSelected(symbol))}
     >
-      {/* Top row */}
-      <div className="flex justify-between items-start mb-2">
-        <div>
-          <div className="flex items-center gap-2">
-            <span
-              className="font-orb font-bold"
+      {/* Top accent bar */}
+      <div
+        style={{
+          height: 2,
+          background: accentColor,
+          opacity: 0.6,
+          borderRadius: "6px 6px 0 0",
+        }}
+      />
+
+      <div style={{ padding: "14px 16px" }}>
+        {/* Header row */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginBottom: 12,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <div
               style={{
-                fontSize: 12,
-                color: isUp ? "var(--cyan)" : "var(--magenta)",
-                textShadow: isUp
-                  ? "0 0 8px rgba(0,245,255,0.5)"
-                  : "0 0 8px rgba(255,0,170,0.5)",
-                letterSpacing: "0.12em",
+                width: 7,
+                height: 7,
+                borderRadius: "50%",
+                background: accentColor,
+                opacity: 0.8,
+                flexShrink: 0,
+              }}
+            />
+            <span
+              style={{
+                fontWeight: 600,
+                fontSize: 13,
+                color: "var(--text)",
+                letterSpacing: "0.02em",
               }}
             >
               {tick.base}
             </span>
-            <span
-              style={{
-                color: "rgba(255,255,255,0.2)",
-                fontSize: 10,
-                fontFamily: "monospace",
-              }}
-            >
+            <span style={{ fontSize: 11, color: "var(--text-3)" }}>
               /{tick.quote}
             </span>
           </div>
-          <div className="jp-bg mt-0.5" style={{ fontSize: 9 }}>
-            {isUp ? "上昇トレンド" : "下降トレンド"}
-          </div>
+          <span className={isUp ? "badge badge-up" : "badge badge-down"}>
+            {isUp ? "▲" : "▼"} {Math.abs(pct).toFixed(2)}%
+          </span>
         </div>
 
-        {/* Badge */}
+        {/* Price */}
         <div
-          className="clip-badge px-3 py-0.5 font-orb font-bold"
+          className="mono"
           style={{
-            fontSize: 9,
-            background: isUp ? "rgba(0,255,136,0.12)" : "rgba(255,0,170,0.12)",
-            color: isUp ? "#00ff88" : "#ff00aa",
-            border: `1px solid ${isUp ? "rgba(0,255,136,0.3)" : "rgba(255,0,170,0.3)"}`,
-            letterSpacing: "0.1em",
+            fontSize: 22,
+            fontWeight: 600,
+            color: accentColor,
+            letterSpacing: "-0.02em",
+            marginBottom: 14,
+            lineHeight: 1,
           }}
         >
-          {isUp ? "▲" : "▼"} {Math.abs(pct).toFixed(2)}%
+          ${fmtPrice(tick.price)}
         </div>
-      </div>
 
-      {/* Price */}
-      <div
-        className="font-orb font-bold mb-2 tabular-nums"
-        style={{
-          fontSize: 20,
-          color: isUp ? "#00ff88" : "#ff00aa",
-          textShadow: isUp
-            ? "0 0 16px rgba(0,255,136,0.5)"
-            : "0 0 16px rgba(255,0,170,0.5)",
-          letterSpacing: "0.04em",
-        }}
-      >
-        <span style={{ fontSize: 12, opacity: 0.5, marginRight: 2 }}>$</span>
-        {fmtPrice(tick.price)}
-      </div>
-
-      {/* Stats */}
-      <div
-        className="grid grid-cols-3 gap-1 mb-3 font-tech"
-        style={{ fontSize: 10 }}
-      >
-        {[
-          ["HI", tick.high_24h, "#00ff88"],
-          ["LO", tick.low_24h, "#ff00aa"],
-          ["VOL", fmtVol(tick.quote_volume_24h), "var(--cyan)"],
-        ].map(([label, val, color]) => (
-          <div
-            key={label as string}
-            className="stripe-accent px-2 py-1"
-            style={{
-              border: "1px solid rgba(255,255,255,0.04)",
-              borderRadius: 2,
-            }}
-          >
+        {/* Stats grid */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr 1fr",
+            gap: 8,
+            marginBottom: 14,
+          }}
+        >
+          {[
+            ["24H HI",  fmtPrice(tick.high_24h),          "var(--up)"],
+            ["24H LO",  fmtPrice(tick.low_24h),            "var(--down)"],
+            ["VOLUME",  fmtVol(tick.quote_volume_24h),     "var(--text-2)"],
+          ].map(([label, val, color]) => (
             <div
+              key={label}
               style={{
-                color: "rgba(255,255,255,0.25)",
-                fontSize: 8,
-                letterSpacing: "0.15em",
+                background: "var(--surface-2)",
+                borderRadius: 4,
+                padding: "6px 8px",
+                border: "1px solid var(--border)",
               }}
             >
-              {label}
+              <div className="stat-label">{label}</div>
+              <div className="stat-value" style={{ color }}>{val}</div>
             </div>
-            <div style={{ color: color as string, fontWeight: 700 }}>
-              {String(val).length > 10 ? val : val}
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
 
-      {/* Candle chart */}
-      <CandleChart
-        candles={candles}
-        width={280}
-        height={64}
-        bullColor={isUp ? "#00f5ff" : "#ff00aa"}
-        bearColor="#ff00aa"
-      />
+        {/* Mini candle chart */}
+        <div style={{ marginBottom: 10 }}>
+          <CandleChart
+            candles={candles}
+            width={280}
+            height={52}
+            bullColor="#2ECC80"
+            bearColor="#EF5353"
+          />
+        </div>
 
-      {/* Bid / Ask */}
-      <div
-        className="flex justify-between mt-2 font-tech"
-        style={{
-          fontSize: 10,
-          borderTop: "1px solid rgba(255,255,255,0.04)",
-          paddingTop: 6,
-        }}
-      >
-        <span>
-          <span style={{ color: "rgba(255,255,255,0.2)", marginRight: 4 }}>
-            BID
+        {/* Bid / Ask */}
+        <div className="divider" style={{ marginBottom: 10 }} />
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            fontSize: 11,
+          }}
+        >
+          <span>
+            <span style={{ color: "var(--text-3)", marginRight: 5 }}>BID</span>
+            <span className="mono" style={{ color: "var(--up)", fontWeight: 500 }}>
+              {tick.best_bid}
+            </span>
           </span>
-          <span style={{ color: "#00ff88" }}>{tick.best_bid}</span>
-        </span>
-        <span style={{ color: "rgba(255,255,255,0.1)" }}>·</span>
-        <span>
-          <span style={{ color: "rgba(255,255,255,0.2)", marginRight: 4 }}>
-            ASK
+          <span style={{ color: "var(--border-md)" }}>·</span>
+          <span>
+            <span style={{ color: "var(--text-3)", marginRight: 5 }}>ASK</span>
+            <span className="mono" style={{ color: "var(--down)", fontWeight: 500 }}>
+              {tick.best_ask}
+            </span>
           </span>
-          <span style={{ color: "#ff00aa" }}>{tick.best_ask}</span>
-        </span>
+        </div>
       </div>
-
-      {/* Corner accent */}
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          right: 14,
-          width: 14,
-          height: 1,
-          background: isUp ? "var(--cyan)" : "var(--magenta)",
-          boxShadow: `0 0 6px ${isUp ? "var(--cyan)" : "var(--magenta)"}`,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          bottom: 14,
-          left: 0,
-          width: 1,
-          height: 14,
-          background: isUp ? "var(--cyan)" : "var(--magenta)",
-          boxShadow: `0 0 6px ${isUp ? "var(--cyan)" : "var(--magenta)"}`,
-        }}
-      />
     </div>
   );
 }

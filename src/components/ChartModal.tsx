@@ -1,31 +1,34 @@
+// src/components/ChartModal.tsx
+
 import { useEffect, useMemo, useCallback } from "react";
 import { useDispatch } from "react-redux";
 import { useSelected, useTicker } from "../hooks/useTicker";
 import { setSelected } from "../store/tickerSlice";
 import { TradingChart } from "./TradingChart";
 
-function StatItem({
+function StatCell({
   label,
   value,
   color,
 }: {
   label: string;
   value: string;
-  color: string;
+  color?: string;
 }) {
   return (
-    <div>
+    <div
+      style={{
+        padding: "10px 16px",
+        borderRight: "1px solid var(--border)",
+      }}
+    >
+      <div className="stat-label">{label}</div>
       <div
-        style={{
-          color: "rgba(255,255,255,0.2)",
-          fontSize: 9,
-          letterSpacing: "0.15em",
-          marginBottom: 3,
-        }}
+        className="stat-value"
+        style={{ color: color ?? "var(--text-2)", fontSize: 13 }}
       >
-        {label}
+        {value}
       </div>
-      <div style={{ color, fontWeight: 700 }}>{value}</div>
     </div>
   );
 }
@@ -39,19 +42,14 @@ export function ChartModal() {
     dispatch(setSelected(null));
   }, [dispatch]);
 
-  // ✅ hooks must always run
   useEffect(() => {
     if (!symbol) return;
     document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
+    return () => { document.body.style.overflow = ""; };
   }, [symbol]);
 
   useEffect(() => {
-    const fn = (e: KeyboardEvent) => {
-      if (e.key === "Escape") handleClose();
-    };
+    const fn = (e: KeyboardEvent) => { if (e.key === "Escape") handleClose(); };
     window.addEventListener("keydown", fn);
     return () => window.removeEventListener("keydown", fn);
   }, [handleClose]);
@@ -76,149 +74,145 @@ export function ChartModal() {
   const stats = useMemo(() => {
     if (!tick) return [];
     return [
-      ["24H HIGH", `$${Number(tick.high_24h).toFixed(4)}`, "#00ff88"],
-      ["24H LOW", `$${Number(tick.low_24h).toFixed(4)}`, "#ff00aa"],
-      [
-        "VOLUME",
-        `$${(Number(tick.quote_volume_24h) / 1e6).toFixed(1)}M`,
-        "var(--cyan)",
-      ],
-      ["BID", tick.best_bid, "#00ff88"],
-      ["ASK", tick.best_ask, "#ff00aa"],
-      [
-        "TRADES",
-        Number(tick.trades_24h).toLocaleString(),
-        "rgba(255,255,255,0.5)",
-      ],
+      { label: "24H HIGH",  value: `$${Number(tick.high_24h).toFixed(4)}`,                 color: "var(--up)" },
+      { label: "24H LOW",   value: `$${Number(tick.low_24h).toFixed(4)}`,                  color: "var(--down)" },
+      { label: "VOLUME",    value: `$${(Number(tick.quote_volume_24h) / 1e6).toFixed(1)}M`, color: "var(--text-2)" },
+      { label: "BID",       value: tick.best_bid,                                           color: "var(--up)" },
+      { label: "ASK",       value: tick.best_ask,                                           color: "var(--down)" },
+      { label: "TRADES",    value: Number(tick.trades_24h).toLocaleString(),                color: "var(--text-2)" },
     ];
   }, [tick]);
 
-  // ✅ SAFE: return AFTER hooks
   if (!symbol) return null;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{
-        background: "rgba(2,4,8,0.92)",
-        backdropFilter: "blur(12px)",
+        position: "fixed",
+        inset: 0,
+        zIndex: 50,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 16,
+        background: "rgba(0,0,0,0.72)",
+        backdropFilter: "blur(10px)",
       }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) handleClose();
-      }}
+      onClick={(e) => { if (e.target === e.currentTarget) handleClose(); }}
     >
       <div
         style={{
           width: "100%",
           maxWidth: 1140,
-          background: "#050b12",
-          clipPath:
-            "polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px))",
-          border: `1px solid ${
-            isUp ? "rgba(0,245,255,0.25)" : "rgba(255,0,170,0.25)"
-          }`,
-          boxShadow: isUp
-            ? "0 0 60px rgba(0,245,255,0.08), inset 0 0 60px rgba(0,245,255,0.02)"
-            : "0 0 60px rgba(255,0,170,0.08), inset 0 0 60px rgba(255,0,170,0.02)",
+          background: "var(--surface)",
+          border: "1px solid var(--border-md)",
+          borderRadius: 8,
+          boxShadow: "0 32px 80px rgba(0,0,0,0.65)",
+          overflow: "hidden",
+          display: "flex",
+          flexDirection: "column",
         }}
       >
-        {/* Header */}
+        {/* ── Modal header ── */}
         <div
-          className="flex justify-between items-center px-6 py-4"
           style={{
-            borderBottom: `1px solid ${
-              isUp ? "rgba(0,245,255,0.1)" : "rgba(255,0,170,0.1)"
-            }`,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "14px 20px",
+            borderBottom: "1px solid var(--border)",
+            gap: 16,
           }}
         >
-          <div className="flex items-center gap-5">
-            {/* Symbol */}
+          {/* Left: symbol + price + badge */}
+          <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+            {/* Symbol block */}
             <div>
-              <div
-                className="font-orb font-bold"
-                style={{
-                  fontSize: 18,
-                  color: isUp ? "var(--cyan)" : "var(--magenta)",
-                  letterSpacing: "0.15em",
-                }}
-              >
-                {tick?.base ?? symbol}
+              <div style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
                 <span
                   style={{
-                    color: "rgba(255,255,255,0.2)",
-                    fontSize: 12,
-                    marginLeft: 6,
+                    fontWeight: 700,
+                    fontSize: 16,
+                    color: "var(--text)",
+                    letterSpacing: "0.04em",
                   }}
                 >
+                  {tick?.base ?? symbol}
+                </span>
+                <span style={{ fontSize: 12, color: "var(--text-3)" }}>
                   /{tick?.quote}
                 </span>
               </div>
-
-              <div className="jp-bg mt-0.5" style={{ fontSize: 9 }}>
-                {isUp ? "強気市場・上昇中" : "弱気市場・下降中"}
+              <div
+                className="mono"
+                style={{ fontSize: 9, color: "var(--text-3)", letterSpacing: "0.10em", marginTop: 2 }}
+              >
+                {symbol}
               </div>
             </div>
+
+            {/* Separator */}
+            <div style={{ width: 1, height: 28, background: "var(--border)" }} />
 
             {/* Price */}
             {price && (
               <div
-                className="font-orb font-bold tabular-nums"
+                className="mono"
                 style={{
-                  fontSize: 24,
-                  color: isUp ? "#00ff88" : "#ff00aa",
+                  fontSize: 28,
+                  fontWeight: 600,
+                  color: isUp ? "var(--up)" : "var(--down)",
+                  letterSpacing: "-0.025em",
+                  lineHeight: 1,
                 }}
               >
                 ${price}
               </div>
             )}
 
-            {/* % */}
+            {/* Change badge */}
             {tick && (
-              <div
-                className="clip-badge px-4 py-1 font-orb font-bold"
-                style={{
-                  fontSize: 11,
-                  background: isUp
-                    ? "rgba(0,255,136,0.1)"
-                    : "rgba(255,0,170,0.1)",
-                  color: isUp ? "#00ff88" : "#ff00aa",
-                }}
-              >
-                {isUp ? "▲" : "▼"} {Math.abs(pct).toFixed(2)}%
-              </div>
+              <span className={isUp ? "badge badge-up" : "badge badge-down"}>
+                {isUp ? "▲" : "▼"}&nbsp;{Math.abs(pct).toFixed(2)}%
+              </span>
             )}
           </div>
 
-          <button className="cyber-btn mag font-orb" onClick={handleClose}>
-            ✕ CLOSE
+          {/* Close button */}
+          <button
+            className="e-btn danger"
+            onClick={handleClose}
+            style={{ flexShrink: 0 }}
+          >
+            ✕&nbsp; Close
           </button>
         </div>
 
-        {/* Stats */}
+        {/* ── Stats row ── */}
         {stats.length > 0 && (
           <div
-            className="grid px-6 py-3 gap-4 font-tech"
             style={{
-              gridTemplateColumns: "repeat(auto-fit, minmax(100px, 1fr))",
-              borderBottom: "1px solid rgba(255,255,255,0.04)",
-              fontSize: 11,
+              display: "grid",
+              gridTemplateColumns: "repeat(6, 1fr)",
+              borderBottom: "1px solid var(--border)",
+              background: "var(--bg)",
             }}
           >
-            {stats.map(([label, val, color]) => (
-              <StatItem
-                key={label}
-                label={label as string}
-                value={val as string}
-                color={color as string}
+            {stats.map((s) => (
+              <StatCell
+                key={s.label}
+                label={s.label}
+                value={s.value}
+                color={s.color}
               />
             ))}
           </div>
         )}
 
-        {/* Chart */}
-        <div className="p-4">
+        {/* ── Chart ── */}
+        <div style={{ padding: 16 }}>
           <TradingChart symbol={symbol} />
         </div>
       </div>
